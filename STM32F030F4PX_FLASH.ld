@@ -94,3 +94,6 @@ SECTIONS
     . = ALIGN(4);
     PROVIDE_HIDDEN(__fini_array_start = .);
     KEEP(*(SORT_BY_INIT_PRIORITY(.fini_array.*)))
+    .ARM.attributes 0 : { *(.ARM.attributes) }
+    /DISCARD/ : { *(.note.GNU-stack) }
+  }
