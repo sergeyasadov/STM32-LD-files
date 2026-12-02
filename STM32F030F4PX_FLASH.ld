@@ -94,6 +94,66 @@ SECTIONS
     . = ALIGN(4);
     PROVIDE_HIDDEN(__fini_array_start = .);
     KEEP(*(SORT_BY_INIT_PRIORITY(.fini_array.*)))
-    .ARM.attributes 0 : { *(.ARM.attributes) }
-    /DISCARD/ : { *(.note.GNU-stack) }
+    KEEP(*(.fini_array))
+    PROVIDE_HIDDEN(__fini_array_end = .);
+  } > FLASH
+
+  .data :
+  {
+    . = ALIGN(4);
+    _sdata = .;
+    *(.data .data.*)
+    *(.RamFunc .RamFunc.*)
+    . = ALIGN(4);
+    _edata = .;
+  } > RAM AT > FLASH
+
+  _sidata = LOADADDR(.data);
+
+  .bss (NOLOAD) :
+  {
+    . = ALIGN(4);
+    _sbss = .;
+    __bss_start__ = .;
+    *(.bss .bss.*)
+    *(COMMON)
+    . = ALIGN(4);
+    _ebss = .;
+    __bss_end__ = .;
+  } > RAM
+
+  .noinit (NOLOAD) :
+  {
+    . = ALIGN(4);
+    *(.noinit .noinit.*)
+    . = ALIGN(4);
+  } > RAM
+
+  ._user_heap_stack (NOLOAD) :
+  {
+    . = ALIGN(8);
+    PROVIDE(end = .);
+    PROVIDE(_end = .);
+    __HeapBase = .;
+    . = . + _Min_Heap_Size;
+    . = . + _Min_Stack_Size;
+    . = ALIGN(8);
+  } > RAM
+
+  __HeapLimit = __StackLimit;
+
+  ASSERT(__HeapBase + _Min_Heap_Size <= __StackLimit,
+         "RAM overflow: data/BSS/noinit + minimum heap + stack exceed 4 KiB")
+  ASSERT(ADDR(.isr_vector) == ORIGIN(FLASH),
+         "Vector table must start at 0x08000000")
+
+  .ARM.attributes 0 :
+  {
+    *(.ARM.attributes)
   }
+
+  /DISCARD/ :
+  {
+    *(.note.GNU-stack)
+  }
+}
